@@ -12,7 +12,7 @@
 
 Не использовать ORM, DI-контейнер, глобальный state manager, микросервисы, JWT, универсальный BaseRepository или дополнительные сущности без согласования. Версии зависимостей фиксировать lock-файлом.
 
-``` mermaid
+```mermaid
 flowchart TD
   Browser[React SPA] -->|HTTPS REST JSON| Proxy[Reverse proxy]
   Proxy --> Express[Express application]
@@ -26,7 +26,7 @@ flowchart TD
 
 ## 3. Структура репозитория
 
-``` text
+```text
 todo-app/
 ├── client/
 │   ├── src/
@@ -85,7 +85,7 @@ Workspaces: client, server, packages/contracts. Один lock-файл. Пуст
 
 ### 4.1. Структура
 
-``` text
+```text
 server/src/
 ├── config/
 │   ├── env.ts
@@ -124,21 +124,24 @@ server/src/
 
 ### 4.2. Границы слоёв
 
-  ----------------------------------------------------------------------------------------------------------------
-  Слой                    Ответственность                                  Запрещено
-  ----------------------- ------------------------------------------------ ---------------------------------------
-  Routes                  Регистрация HTTP-методов и middleware            SQL, бизнес-логика
+---
 
-  Controller              Валидация входа, вызов сервиса, HTTP-ответ       SQL, генерация серверных полей
+Слой Ответственность Запрещено
 
-  Service                 Бизнес-инварианты, координация операций          Express Request/Response, SQL
+---
 
-  Repository              Параметризованный SQL, преобразование строк БД   HTTP-статусы, авторизация
+Routes Регистрация HTTP-методов и middleware SQL, бизнес-логика
 
-  Mapper                  Чистое преобразование моделей                    I/O, бизнес-логика
+Controller Валидация входа, вызов сервиса, HTTP-ответ SQL, генерация серверных полей
 
-  Infrastructure          Пул соединений, логирование                      Зависимости от функциональных модулей
-  ----------------------------------------------------------------------------------------------------------------
+Service Бизнес-инварианты, координация операций Express Request/Response, SQL
+
+Repository Параметризованный SQL, преобразование строк БД HTTP-статусы, авторизация
+
+Mapper Чистое преобразование моделей I/O, бизнес-логика
+
+Infrastructure Пул соединений, логирование Зависимости от функциональных модулей
+----------------------------------------------------------------------------------------------------------------
 
 Зависимости направлены Routes → Controller → Service → Repository → Infrastructure. Service зависит от интерфейса репозитория. Обратные и циклические зависимости запрещены. Общие модули не импортируют функциональные модули. Межмодульное взаимодействие организуется через публичные интерфейсы и composition root.
 
@@ -146,16 +149,16 @@ server/src/
 
 `bootstrap.ts` создаёт зависимости и передаёт их через конструкторы. `app.ts` создаёт Express-приложение и регистрирует middleware и маршруты. `index.ts` загружает конфигурацию, запускает сервер и управляет завершением процесса.
 
-``` typescript
+```typescript
 export function bootstrap(config: AppConfig) {
-  const pool = createPool(config.database)
-  const repository = new PostgresTaskRepository(pool)
-  const service = new TaskService(repository, config.author.login)
-  const taskController = new TaskController(service)
-  const authorController = new AuthorController(new AuthorService(config.author))
-  const authMiddleware = createAuthMiddleware(config.apiToken)
-  const app = createApp({ taskController, authorController, authMiddleware })
-  return { app, pool }
+  const pool = createPool(config.database);
+  const repository = new PostgresTaskRepository(pool);
+  const service = new TaskService(repository, config.author.login);
+  const taskController = new TaskController(service);
+  const authorController = new AuthorController(new AuthorService(config.author));
+  const authMiddleware = createAuthMiddleware(config.apiToken);
+  const app = createApp({ taskController, authorController, authMiddleware });
+  return { app, pool };
 }
 ```
 
@@ -163,13 +166,13 @@ export function bootstrap(config: AppConfig) {
 
 ### 4.4. Repository
 
-``` typescript
+```typescript
 interface TaskRepository {
-  create(task: Task): Promise<Task>
-  findAll(ownerLogin: string, runId: string): Promise<Task[]>
-  findById(ownerLogin: string, id: string): Promise<Task | null>
-  update(ownerLogin: string, id: string, data: UpdateTaskRequest): Promise<Task | null>
-  delete(ownerLogin: string, id: string): Promise<boolean>
+  create(task: Task): Promise<Task>;
+  findAll(ownerLogin: string, runId: string): Promise<Task[]>;
+  findById(ownerLogin: string, id: string): Promise<Task | null>;
+  update(ownerLogin: string, id: string, data: UpdateTaskRequest): Promise<Task | null>;
+  delete(ownerLogin: string, id: string): Promise<boolean>;
 }
 ```
 
@@ -183,40 +186,42 @@ TaskService получает репозиторий и логин автора �
 
 Controller валидирует параметры, query и body через Zod, передаёт типизированные данные сервису и формирует ответ. Express 5 обрабатывает отклонённые Promise асинхронных обработчиков через error middleware. Методы контроллеров должны сохранять контекст this при регистрации.
 
-``` typescript
+```typescript
 create = async (req: Request, res: Response): Promise<void> => {
-  const input = createTaskSchema.parse(req.body)
-  const task = await this.taskService.create(input)
-  res.status(201).json(task)
-}
+  const input = createTaskSchema.parse(req.body);
+  const task = await this.taskService.create(input);
+  res.status(201).json(task);
+};
 ```
 
 ## 5. HTTP-контракт
 
 Следующая таблица основана на ранее согласованном плане. До реализации TODO-002 необходимо сверить её с оригинальным PDF; любые расхождения исправить в SPECIFICATION.md и настоящем документе.
 
-  Метод    Маршрут                    Успех            Авторизация
-  -------- -------------------------- ---------------- -------------
-  GET      /login/                    200 text/plain   Нет
-  GET      /api/author/               200 JSON         Bearer
-  POST     /api/tasks/                201 JSON         Bearer
-  GET      /api/tasks/?runId=…        200 JSON array   Bearer
-  GET      /api/tasks/:id/            200 JSON         Bearer
-  PATCH    /api/tasks/:id/            200 JSON         Bearer
-  DELETE   /api/tasks/:id/            204 без тела     Bearer
+Метод Маршрут Успех Авторизация
+
+---
+
+GET /login/ 200 text/plain Нет
+GET /api/author/ 200 JSON Bearer
+POST /api/tasks/ 201 JSON Bearer
+GET /api/tasks/?runId=… 200 JSON array Bearer
+GET /api/tasks/:id/ 200 JSON Bearer
+PATCH /api/tasks/:id/ 200 JSON Bearer
+DELETE /api/tasks/:id/ 204 без тела Bearer
 
 Публичный login возвращает логин Moodle. Author возвращает login и fullName. Не изменять названия полей, форматы ответов и статусы без сверки с заданием. Не оборачивать ответы в дополнительные data-объекты без требования контракта.
 
 ### 5.1. Валидация
 
--   title: строка, trim, 1--200 символов; согласовать подсчёт Unicode с PostgreSQL.
--   runId: строка 1--64 символа, ASCII буквы, цифры, подчёркивание, дефис.
--   id: UUID.
--   done: строго boolean, без coercion.
--   POST: только title и runId.
--   PATCH: непустой объект, только title и/или done.
--   Неизвестные поля POST/PATCH отклоняются с 400.
--   Backend выполняет валидацию независимо от frontend.
+- title: строка, trim, 1--200 символов; согласовать подсчёт Unicode с PostgreSQL.
+- runId: строка 1--64 символа, ASCII буквы, цифры, подчёркивание, дефис.
+- id: UUID.
+- done: строго boolean, без coercion.
+- POST: только title и runId.
+- PATCH: непустой объект, только title и/или done.
+- Неизвестные поля POST/PATCH отклоняются с 400.
+- Backend выполняет валидацию независимо от frontend.
 
 ### 5.2. Middleware
 
@@ -228,14 +233,16 @@ create = async (req: Request, res: Response): Promise<void> => {
 
 Использовать AppError с семантическим ErrorCode. Сервис не формирует HTTP-ответ. Error middleware централизованно преобразует ошибки.
 
-  Причина                              Статус
-  ---------------------------------- --------
-  Некорректный ввод / JSON                400
-  Неверный или отсутствующий токен        401
-  Отсутствующая задача                    404
-  Превышение размера тела                 413
-  Временная недоступность БД              503
-  Неожиданная ошибка / дефект SQL         500
+Причина Статус
+
+---
+
+Некорректный ввод / JSON 400
+Неверный или отсутствующий токен 401
+Отсутствующая задача 404
+Превышение размера тела 413
+Временная недоступность БД 503
+Неожиданная ошибка / дефект SQL 500
 
 Не преобразовывать любую ошибку PostgreSQL в 503: различать недоступность и программные ошибки. Формат ошибки установлен PDF: {"error":"message"}. Не раскрывать stack trace, SQL, токены, параметры подключения. Не отправлять повторный ответ, если headersSent.
 
@@ -243,7 +250,7 @@ create = async (req: Request, res: Response): Promise<void> => {
 
 ### 7.1. Модель данных
 
-``` sql
+```sql
 CREATE TABLE tasks (
     id UUID PRIMARY KEY,
     owner_login VARCHAR(255) NOT NULL,
@@ -261,14 +268,16 @@ CREATE INDEX idx_tasks_owner_run ON tasks (owner_login, run_id);
 
 Схема предварительная до сверки PDF. Не добавлять users, sessions, tokens, categories или projects. Автор один, runId --- строковый идентификатор группы задач. SQL-ограничения должны быть согласованы с правилами API; отдельно проверить пробельные Unicode-символы.
 
-  API          PostgreSQL
-  ------------ -------------
-  id           id
-  ownerLogin   owner_login
-  title        title
-  done         done
-  runId        run_id
-  createdAt    created_at
+API PostgreSQL
+
+---
+
+id id
+ownerLogin owner_login
+title title
+done done
+runId run_id
+createdAt created_at
 
 TaskRow использует snake_case и Date для created_at. Mapper преобразует дату в UTC ISO 8601. Публичная модель не зависит от pg.
 
@@ -284,7 +293,7 @@ PATCH выполняется атомарным UPDATE только переда
 
 ## 8. Общий пакет contracts
 
-``` text
+```text
 packages/contracts/src/
 ├── task.ts
 ├── author.ts
@@ -292,29 +301,29 @@ packages/contracts/src/
 └── index.ts
 ```
 
-``` typescript
+```typescript
 export interface Task {
-  id: string
-  ownerLogin: string
-  title: string
-  done: boolean
-  runId: string
-  createdAt: string
+  id: string;
+  ownerLogin: string;
+  title: string;
+  done: boolean;
+  runId: string;
+  createdAt: string;
 }
 export interface CreateTaskRequest {
-  title: string
-  runId: string
+  title: string;
+  runId: string;
 }
 export interface UpdateTaskRequest {
-  title?: string
-  done?: boolean
+  title?: string;
+  done?: boolean;
 }
 export interface Author {
-  login: string
-  fullName: string
+  login: string;
+  fullName: string;
 }
 export interface ApiErrorResponse {
-  error: string
+  error: string;
 }
 ```
 
@@ -324,7 +333,7 @@ export interface ApiErrorResponse {
 
 ### 9.1. Структура
 
-``` text
+```text
 client/src/
 ├── app/
 │   ├── App.tsx
@@ -400,7 +409,7 @@ apiClient отвечает за fetch, Authorization, JSON, AbortSignal, обр�
 
 ## 10. Сквозной сценарий создания задачи
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant U as User
   participant UI as TaskCreateForm
@@ -436,19 +445,22 @@ Bearer-токен генерируется криптографически ст
 
 ## 12. Тестирование
 
-  -----------------------------------------------------------------------------------------------
-  Уровень                             Что проверять
-  ----------------------------------- -----------------------------------------------------------
-  Unit                                Zod schemas, mapper, чистые функции, сервисы
+---
 
-  Backend integration                 HTTP-контракт, авторизация, CRUD с реальной PostgreSQL
+Уровень Что проверять
 
-  Database integration                Независимые SQL INSERT/UPDATE/DELETE и их отражение в API
+---
 
-  Frontend component                  Формы, состояния загрузки, ошибки, действия пользователя
+Unit Zod schemas, mapper, чистые функции, сервисы
 
-  Smoke                               Production build, HTTPS, UI и API
-  -----------------------------------------------------------------------------------------------
+Backend integration HTTP-контракт, авторизация, CRUD с реальной PostgreSQL
+
+Database integration Независимые SQL INSERT/UPDATE/DELETE и их отражение в API
+
+Frontend component Формы, состояния загрузки, ошибки, действия пользователя
+
+Smoke Production build, HTTPS, UI и API
+-----------------------------------------------------------------------------------------------
 
 Интеграционные тесты не подменяют PostgreSQL моками. Использовать отдельную тестовую БД с защитой от production URL. Проверять границы длины, Unicode, false, неизвестные поля, отсутствие записей, фильтрацию, конкурентный PATCH, сохранение после перезапуска, отказ БД и восстановление. Frontend-тесты проверяют смену runId, logout во время запроса и устаревшие ответы. Не удалять чужие тестовые или рабочие записи; использовать уникальные runId.
 
@@ -460,33 +472,33 @@ Development: Vite dev server проксирует /api и /login/ в Express; Po
 
 ## 14. Правила реализации и ревью
 
--   Выполнять только текущую задачу из docs/tasks.
--   Не менять архитектуру и публичный контракт без согласования.
--   Не добавлять зависимости и абстракции без необходимости.
--   Не использовать any, ts-ignore, отключение тестов как способ обхода ошибок.
--   Не изменять чужие незакоммиченные файлы.
--   Не выполнять commit/push до независимого пакетного review и разрешения.
--   Проверять npm run lint, npm run typecheck, npm run test, npm run build в применимой части.
--   Фиксировать фактические результаты и непроверенные критерии.
--   Codex проверяет исходный diff, включая новые файлы, а не только отчёт DeepSeek.
--   BLOCKER/MAJOR препятствуют приёмке. После двух неуспешных циклов исправлений остановиться и согласовать дальнейшие действия.
+- Выполнять только текущую задачу из docs/tasks.
+- Не менять архитектуру и публичный контракт без согласования.
+- Не добавлять зависимости и абстракции без необходимости.
+- Не использовать any, ts-ignore, отключение тестов как способ обхода ошибок.
+- Не изменять чужие незакоммиченные файлы.
+- Не выполнять commit/push до независимого пакетного review и разрешения.
+- Проверять npm run lint, npm run typecheck, npm run test, npm run build в применимой части.
+- Фиксировать фактические результаты и непроверенные критерии.
+- Codex проверяет исходный diff, включая новые файлы, а не только отчёт DeepSeek.
+- BLOCKER/MAJOR препятствуют приёмке. После двух неуспешных циклов исправлений остановиться и согласовать дальнейшие действия.
 
 ## 15. Архитектурный checklist
 
--   [ ] SQL существует только в persistence-слое и миграциях/служебных SQL-скриптах.
--   [ ] Service не зависит от Express.
--   [ ] Зависимости создаются в composition root.
--   [ ] Нет циклических импортов.
--   [ ] DTO отделены от модели БД.
--   [ ] PostgreSQL --- единственный источник истины.
--   [ ] PATCH не перезаписывает непереданные поля.
--   [ ] UI не выполняет HTTP-запросы напрямую.
--   [ ] Производное состояние не дублируется.
--   [ ] Устаревшие асинхронные ответы не изменяют актуальный state.
--   [ ] Секреты отсутствуют в исходниках и логах.
--   [ ] Тесты используют изолированную БД.
--   [ ] Production доступен по HTTPS.
--   [ ] HTTP-контракт сверён с оригинальным PDF.
+- [ ] SQL существует только в persistence-слое и миграциях/служебных SQL-скриптах.
+- [ ] Service не зависит от Express.
+- [ ] Зависимости создаются в composition root.
+- [ ] Нет циклических импортов.
+- [ ] DTO отделены от модели БД.
+- [ ] PostgreSQL --- единственный источник истины.
+- [ ] PATCH не перезаписывает непереданные поля.
+- [ ] UI не выполняет HTTP-запросы напрямую.
+- [ ] Производное состояние не дублируется.
+- [ ] Устаревшие асинхронные ответы не изменяют актуальный state.
+- [ ] Секреты отсутствуют в исходниках и логах.
+- [ ] Тесты используют изолированную БД.
+- [ ] Production доступен по HTTPS.
+- [ ] HTTP-контракт сверён с оригинальным PDF.
 
 ## 16. Статус решений
 

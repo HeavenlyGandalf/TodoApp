@@ -1,0 +1,27 @@
+{
+  "name": "todo-app",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "lint": "npm run --workspaces lint",
+    "typecheck": "npm run --workspaces typecheck",
+    "test": "npm run --workspaces test",
+    "build": "npm run --workspaces build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^8.57.0",
+    "@types/node": "^18.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,50 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependency-based
+/node_modules/
+/client/node_modules/
+/server/node_modules/
+/packages/contracts/node_modules/
+
+# production
+/dist/
+/client/dist/
+*.local
+
+# Environment files in every workspace; keep example templates
+**/.env
+**/.env.*
+!**/.env.example
+
+# IDE
+/.idea/
+/*.code-workspace
+
+# Docker
+/docker-entrypoint-initdb.d/
+
+# TypeScript
+/dist/
+/*.tsbuildinfo
+/tsconfig.tsbuildinfo
+
+# Vite/React
+/.vite/
+
+# Swagger
+/swagger.json
+/swagger.yaml
+
+# Coverage
+/coverage/
+
+# Mac
+.DS_Store
+
+# Tests
+/.vitest/
+
+# Build artifacts
+client/dist/
+server/dist/
+packages/contracts/dist/

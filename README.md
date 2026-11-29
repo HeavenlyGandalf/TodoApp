@@ -14,33 +14,33 @@ Frontend проектируется на React, Vite и Ant Design. Состоя
 
 ## Данные проекта
 
-| Параметр | Значение |
-|---|---|
-| Автор / Moodle login | TBD — сверить профиль |
-| HTTPS | TBD |
-| Commit | TBD |
-| Node.js | Целевая 24 LTS; фактическая TBD |
-| PostgreSQL | TBD |
-| Площадка | TBD |
+| Параметр             | Значение                        |
+| -------------------- | ------------------------------- |
+| Автор / Moodle login | TBD — сверить профиль           |
+| HTTPS                | TBD                             |
+| Commit               | TBD                             |
+| Node.js              | Целевая 24 LTS; фактическая TBD |
+| PostgreSQL           | TBD                             |
+| Площадка             | TBD                             |
 
 ## Сравнение размещения
 
-| Площадка | СУБД | Тариф / срок | Хранение / соединения | Собственная проверка | Источник / дата |
-|---|---|---|---|---|---|
-| Timeweb Cloud | TBD | TBD | TBD | Не проверено | TBD |
-| Supabase | TBD | TBD | TBD | Не проверено | TBD |
-| Helios | TBD | TBD | TBD | Не проверено | TBD |
+| Площадка      | СУБД | Тариф / срок | Хранение / соединения | Собственная проверка | Источник / дата |
+| ------------- | ---- | ------------ | --------------------- | -------------------- | --------------- |
+| Timeweb Cloud | TBD  | TBD          | TBD                   | Не проверено         | TBD             |
+| Supabase      | TBD  | TBD          | TBD                   | Не проверено         | TBD             |
+| Helios        | TBD  | TBD          | TBD                   | Не проверено         | TBD             |
 
 ## Схема данных
 
-| API | SQL |
-|---|---|
-| id | id UUID |
-| ownerLogin | owner_login |
-| title | title |
-| done | done BOOLEAN |
-| runId | run_id |
-| createdAt | created_at TIMESTAMPTZ |
+| API        | SQL                    |
+| ---------- | ---------------------- |
+| id         | id UUID                |
+| ownerLogin | owner_login            |
+| title      | title                  |
+| done       | done BOOLEAN           |
+| runId      | run_id                 |
+| createdAt  | created_at TIMESTAMPTZ |
 
 ## Целевые команды запуска
 
@@ -74,4 +74,5 @@ npm start
 - [Ревью](docs/REVIEW_RULES.md)
 
 ## Процесс разработки
+
 DeepSeek выполняет небольшие задачи последовательно с самопроверкой; Codex проверяет пакеты примерно по 10 задач. См. AGENTS.md и docs/IMPLEMENTATION_PLAN.md.
