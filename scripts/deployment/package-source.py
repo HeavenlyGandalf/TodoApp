@@ -8,7 +8,7 @@ import zipfile
 
 root = Path(__file__).resolve().parents[2]
 roots = ['client', 'server', 'packages/contracts', 'scripts']
-root_files = ['package.json', 'package-lock.json', 'tsconfig.base.json', '.env.example']
+root_files = ['package.json', 'package-lock.json', 'tsconfig.base.json', '.env.example', 'onreza.toml']
 excluded_dirs = {'node_modules', 'dist', 'coverage', '.git', '.aws', '.codex', '.agents', '__pycache__', 'tests'}
 selected = [root / name for name in root_files]
 for name in roots:

@@ -50,3 +50,6 @@ server/dist/
 packages/contracts/dist/
 
 scripts/dist/
+
+# ONREZA local context/build output (config onreza.toml remains tracked)
+.onreza/

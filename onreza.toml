@@ -1,0 +1,16 @@
+[project]
+id = "01a22e20-22a3-7ee6-8405-9eb22163f7e6"
+name = "todoapp"
+workspace = "katyalubit-lncc"
+
+[build]
+command = "npm run build && npm ci --omit=dev --workspace server --workspace @todo/contracts --include-workspace-root"
+output_dirs = ["server/dist", "client/dist", "packages/contracts/src"]
+
+[env.declarations]
+NODE_ENV = "plain"
+MOODLE_LOGIN = "plain"
+MOODLE_FULL_NAME = "plain"
+DATABASE_SSL = "plain"
+DATABASE_URL = "sensitive"
+API_TOKEN = "sensitive"
