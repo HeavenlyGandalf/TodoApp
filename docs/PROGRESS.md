@@ -81,7 +81,7 @@
 | TODO-070 | SELF_CHECKED         | —      | —      | —      |
 | TODO-071 | BLOCKED         | —      | —      | —      |
 | TODO-072 | IN_PROGRESS         | —      | —      | —      |
-| TODO-073 | IN_PROGRESS         | —      | —      | —      |
+| TODO-073 | BLOCKED         | —      | —      | —      |
 | TODO-074 | TODO         | —      | —      | —      |
 | TODO-075 | TODO         | —      | —      | —      |
 | TODO-076 | TODO         | —      | —      | —      |
@@ -437,3 +437,12 @@ HEAD неизменен; baseline начала общей работы `/private
 - Dry-run на чистом архиве code commit PASS: production-only server/contracts dependencies после сборки; npm audit 0 vulnerabilities; PROCESS entry server/dist/index.js, /login/ readiness, 1800 runtime files / 9456692 bytes; BLAKE3 source manifest `ea98dd648418d1b9d6040db127290ce820e9270ca0dd31236ddc699b6f381596`. Не deployment/не HTTPS smoke. В репозиторий добавлен воспроизводимый onreza.toml, .onreza runtime context игнорируется.
 - Четыре plain env NODE_ENV, DATABASE_SSL, MOODLE_LOGIN, MOODLE_FULL_NAME настроены и перечитаны. Автоматическая проверка отклонила передачу DATABASE_URL и API_TOKEN в ONREZA без отдельного согласия пользователя на конкретные секреты/назначение; отправка не выполнялась и не обходилась. Пользователю задан точный вопрос про role todo_app и API_TOKEN в TodoApp workspace katyalubit-lncc. До ответа эти значения не отправляются, deployment не запускается.
 - Direct Supabase DNS проверен отдельно: A=ENODATA, AAAA существует; endpoint IPv6-only. Предыдущее ENOTFOUND не доказывает неверный hostname. Внешний password-login/IPv6 runtime или Session pooler ещё требуют подтверждения; TODO-072/073 не закрыты.
+
+
+## ONREZA: secrets настроены, deployment BLOCKED, 2026-11-30
+
+- Пользователь явно ответил «да» на вопрос о передаче именно DATABASE_URL ограниченной роли todo_app и API_TOKEN в Secret-переменные TodoApp workspace katyalubit-lncc. После этого обе переменные успешно сохранены через CLI stdin как Secret, без вывода значений. Предыдущее automatic approval rejection разрешено явным согласием; обход не выполнялся. Credentials мигратора/reviewer не передавались.
+- Конфигурационный commit `9e8ea20` отправлен в origin/main (SSH fast-forward PASS). Deployment запускался на ранее успешно собранном чистом snapshot code commit fd10e59 с проверенным onreza.toml, --skip-build/--skip-install, PROCESS и HTTP readiness /login/; секретных локальных файлов в snapshot нет.
+- TODO-073 → BLOCKED: ONREZA CLI 0.54.1 возвращает APPLICATION_RUNTIME_INVALID: `invalid admitted Node version syntax` на стадии admission, до загрузки/запуска приложения. Failed deployments: `01a22e25-eead-7e51-a929-9f85a7ea20ef` (Node setting 24), `01a22e26-9c59-7017-ae7a-3f96d01105e4` (после явного pin 24.22.3). Оба failed/isActive=false/url=null; Production activeDeploymentId=null подтверждено CLI и панелью.
+- После двух неуспешных попыток проверены фактически сохранённый Node version, npm dist-tags (latest=0.54.1; beta старее), CLI effective config, официальные runtime/manifest docs и состояние проекта в UI. Причина остаётся в согласовании admitted Node version между CLI/платформой; точное значение отклонённого server compiler target не раскрывается доступной диагностикой. Случайные версии/неподтверждённые manifest поля дальше не перебирались.
+- Создан draft `docs/ONREZA_SUPPORT_DRAFT.md` без env values/credentials для передачи пользователем в поддержку. Никаких обращений/сообщений другим лицам не отправлялось. Публикация/HTTPS/production smoke не объявлены успешными; TODO-074–079 не начаты. Внешнее PostgreSQL password-соединение остаётся непроверенным (direct endpoint IPv6-only); секреты не удалялись/не ротировались.

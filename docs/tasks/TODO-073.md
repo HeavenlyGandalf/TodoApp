@@ -33,3 +33,5 @@
 ## Отчёт исполнителя
 
 Файлы, изменения, тесты, ограничения, статус SELF_CHECKED или BLOCKED.
+
+BLOCKED: проект ONREZA и secrets настроены по прямому разрешению пользователя; dry-run PASS. Две реальные попытки admission завершились APPLICATION_RUNTIME_INVALID / invalid admitted Node version syntax до загрузки/запуска приложения, при Node 24 и pin 24.22.3. Активного deployment/HTTPS нет. Диагностика: docs/ONREZA_SUPPORT_DRAFT.md и PROGRESS.md.
