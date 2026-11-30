@@ -33,3 +33,5 @@
 ## Отчёт исполнителя
 
 Файлы, изменения, тесты, ограничения, статус SELF_CHECKED или BLOCKED.
+
+BLOCKED: фактически проверена PostgreSQL Helios, но Node/Express runtime, публичный HTTPS и независимый reviewer SQL не подтверждены. Подробные результаты в docs/HOSTING_ANALYSIS.md. Нужно решение о площадке/помощь администратора; deployment и последующие задачи не начаты.

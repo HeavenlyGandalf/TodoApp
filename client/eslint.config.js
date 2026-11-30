@@ -1,11 +1,11 @@
-/* ESLint flat config for TodoApp client */
+/* ESLint flat config for client workspace */
 import js from '@eslint/js';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 
 export default [
   {
-    ignores: ['dist/**', '**/dist/**', 'coverage/**'],
+    ignores: ['dist/**', '**/dist/**'],
   },
   {
     files: ['**/*.js', '**/*.jsx'],
@@ -19,6 +19,7 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       'no-console': 'warn',
+      'react/react-internal': 'off',
     },
   },
   {
@@ -28,21 +29,19 @@ export default [
       parserOptions: {
         ecmaVersion: 2022,
         sourceType: 'module',
-        ecmaFeatures: {
-          jsx: true,
-        },
+        jsx: true,
       },
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
     },
     rules: {
-      ...js.configs.recommended.rules,
-      'no-undef': 'off',
-      'no-unused-vars': 'off',
-      'no-console': 'off',
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
+      'no-console': 'warn',
+      'no-unused-vars': 'off',
+      ...js.configs.recommended.rules,
+      'no-undef': 'off',
     },
   },
 ];

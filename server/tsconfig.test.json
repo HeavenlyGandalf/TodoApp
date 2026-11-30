@@ -2,7 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": "."
+    "rootDir": ".."
   },
-  "include": ["src/**/*", "config/**/*"]
+  "include": ["src/**/*", "config/**/*", "tests/**/*", "../scripts/database/**/*"]
 }

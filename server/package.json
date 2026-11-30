@@ -4,17 +4,24 @@
   "version": "1.0.0",
   "type": "module",
   "devDependencies": {
-    "vitest": "^2.0.0"
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "vitest": "4.1.12"
   },
   "dependencies": {
-    "@todo/contracts": "1.0.0"
+    "@todo/contracts": "1.0.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint . && cd .. && eslint --config server/eslint.config.js scripts/database",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p ../scripts/tsconfig.json",
     "test": "vitest run",
-    "migrate": "pg-migrate"
+    "migrate": "tsc -p ../scripts/tsconfig.json && node ../scripts/dist/database/runner.js",
+    "start": "node dist/index.js",
+    "test:recovery": "vitest run --config tests/recovery.config.ts"
   }
 }

@@ -25,11 +25,18 @@
 
 ## Критерии приёмки
 
-- [ ] Supertest без listen.
-- [ ] Нет несогласованных изменений контракта, архитектуры или зависимостей.
-- [ ] Проверки пройдены либо блокер явно зафиксирован.
-- [ ] Самопроверка завершена; независимое ревью этого критерия проводится в составе пакета.
+- [x] Supertest без listen.
+- [x] Нет несогласованных изменений контракта, архитектуры или зависимостей.
+- [x] Проверки пройдены либо блокер явно зафиксирован.
+- [x] Самопроверка завершена; независимое ревью этого критерия проводится в составе пакета.
 
 ## Отчёт исполнителя
 
 Файлы, изменения, тесты, ограничения, статус SELF_CHECKED или BLOCKED.
+
+
+### BATCH-04 — SELF_CHECKED, 2026-11-30
+
+createApp без env/pool/listen; порядок logger → security → public login → /api auth → JSON 16kb → routes → API/global JSON 404 → error middleware. PASS: 8 Supertest tests (auth до malformed/oversized parser, CRUD, async errors, invalid inputs, factory без listen), typecheck/lint. Fake service проверяет HTTP wiring, не заменяет PostgreSQL integration следующего пакета.
+
+Самостоятельное ревью завершено; независимая приёмка — в составе пакета.

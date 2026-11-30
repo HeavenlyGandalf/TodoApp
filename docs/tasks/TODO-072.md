@@ -33,3 +33,5 @@ Migration/app/reviewer, только учебная таблица.
 ## Отчёт исполнителя
 
 Файлы, изменения, тесты, ограничения, статус SELF_CHECKED или BLOCKED.
+
+IN_PROGRESS по явному поручению пользователя настроить Supabase. Таблица/roles/RLS применены, изолированные PostgreSQL 17 tests (3) и server lint/typecheck PASS; security advisors без замечаний. Внешний password-login пока не подтверждён из-за ENOTFOUND direct host; требуется Session pooler endpoint. Подробности scripts/database/README.md и PROGRESS.md.

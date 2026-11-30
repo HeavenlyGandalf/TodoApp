@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+**/.env
+**/.env.*
+**/*.bak
+**/*.tgz
+**/coverage
+**/*.log
+docs
+BATCH-*-summary.md
+.agents
+.codex
+.aws

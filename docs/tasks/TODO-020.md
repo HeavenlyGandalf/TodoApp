@@ -4,7 +4,7 @@
 
 Атомарный UPDATE только переданных полей.
 
-## Предусловия
+## Предусловии
 
 - Прочитать AGENTS.md, SPECIFICATION.md, ARCHITECTURE.md и REVIEW_RULES.md.
 - Проверить PROGRESS.md и наличие необходимых результатов предыдущих задач.

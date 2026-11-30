@@ -1,4 +1,4 @@
-/* ESLint flat config for TodoApp server */
+/* ESLint flat config for server workspace */
 import js from '@eslint/js';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';

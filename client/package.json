@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
-    "@todo/contracts": "1.0.0"
+    "@todo/contracts": "1.0.0",
+    "antd": "^6.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "scripts": {
     "dev": "vite",
@@ -12,5 +15,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^29.1.1"
   }
 }

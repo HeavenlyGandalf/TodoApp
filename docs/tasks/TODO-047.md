@@ -25,11 +25,14 @@ Vite, React, Ant Design, providers, CSS.
 
 ## Критерии приёмки
 
-- [ ] Build и dev proxy работают.
-- [ ] Нет несогласованных изменений контракта, архитектуры или зависимостей.
-- [ ] Проверки пройдены либо блокер явно зафиксирован.
-- [ ] Самопроверка завершена; независимое ревью этого критерия проводится в составе пакета.
+- [x] Build и dev proxy работают.
+- [x] Нет несогласованных изменений контракта, архитектуры или зависимостей.
+- [x] Проверки пройдены либо блокер явно зафиксирован.
+- [x] Самопроверка завершена; независимое ревью этого критерия проводится в составе пакета.
 
 ## Отчёт исполнителя
 
 Файлы, изменения, тесты, ограничения, статус SELF_CHECKED или BLOCKED.
+
+
+Статус: SELF_CHECKED, 2026-11-30. React19/Ant Design bootstrap, main/AppProviders/CSS, Vite proxy, JSX/DOM config и jsdom test setup. Дополнительные client config/manifest/index/lock необходимы для bootstrap; стек подтверждён ADR-009/ARCHITECTURE. PASS: typecheck/lint/build; живой smoke Vite entry + /api + /login proxy; install audit 0. Build предупреждает о use-client директивах AntD и размере chunk; SPA без RSC, сборка успешна. Сборка полноценного TasksScreen относится к TODO-063.
