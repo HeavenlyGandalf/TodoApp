@@ -4,13 +4,15 @@ name = "todoapp"
 workspace = "katyalubit-lncc"
 
 [build]
+install_command = "npm ci --include=dev"
 command = "npm run build && npm ci --omit=dev --workspace server --workspace @todo/contracts --include-workspace-root"
-output_dirs = ["server/dist", "client/dist", "packages/contracts/src"]
+output_dirs = ["server/dist", "client/dist", "packages/contracts/src", "server/certs"]
 
 [env.declarations]
 NODE_ENV = "plain"
 MOODLE_LOGIN = "plain"
 MOODLE_FULL_NAME = "plain"
 DATABASE_SSL = "plain"
+NODE_EXTRA_CA_CERTS = "plain"
 DATABASE_URL = "sensitive"
 API_TOKEN = "sensitive"

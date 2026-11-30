@@ -446,3 +446,23 @@ HEAD неизменен; baseline начала общей работы `/private
 - TODO-073 → BLOCKED: ONREZA CLI 0.54.1 возвращает APPLICATION_RUNTIME_INVALID: `invalid admitted Node version syntax` на стадии admission, до загрузки/запуска приложения. Failed deployments: `01a22e25-eead-7e51-a929-9f85a7ea20ef` (Node setting 24), `01a22e26-9c59-7017-ae7a-3f96d01105e4` (после явного pin 24.22.3). Оба failed/isActive=false/url=null; Production activeDeploymentId=null подтверждено CLI и панелью.
 - После двух неуспешных попыток проверены фактически сохранённый Node version, npm dist-tags (latest=0.54.1; beta старее), CLI effective config, официальные runtime/manifest docs и состояние проекта в UI. Причина остаётся в согласовании admitted Node version между CLI/платформой; точное значение отклонённого server compiler target не раскрывается доступной диагностикой. Случайные версии/неподтверждённые manifest поля дальше не перебирались.
 - Создан draft `docs/ONREZA_SUPPORT_DRAFT.md` без env values/credentials для передачи пользователем в поддержку. Никаких обращений/сообщений другим лицам не отправлялось. Публикация/HTTPS/production smoke не объявлены успешными; TODO-074–079 не начаты. Внешнее PostgreSQL password-соединение остаётся непроверенным (direct endpoint IPv6-only); секреты не удалялись/не ротировались.
+
+
+## Продолжение публикации: процесс LIVE, production DB 503
+
+- HEAD при возобновлении `a3cf139868406eea0c688d8e5a5f1fdab9b481ea`; прежние неизвестные untracked-файлы не изменялись.
+- Предыдущий admission-блокер устранён: CLI RuntimeProfile требует NODE_24; полная сборка Node 24.22.3, npm ci --include=dev при production env. onreza.toml отражает installCommand.
+- ONREZA deployment `01a22e2e-82bc-7d77-b133-f237fc8da2a1` LIVE/isActive=true, HTTPS https://todoapp-katyalubit-lncc.onreza.app. Независимый GET API платформы подтвердил finishedAt 2026-11-30T20:45:47.876Z. CLI timeout не означал отмену/ошибку deployment.
+- Production HTTP: / 200 с asset URLs; /login/ 200 katyaritm; /api/author/ без токена 401, с токеном 200 и подтверждённое ФИО. /api/tasks/?runId=manual с токеном 503 Database unavailable. Секреты в вывод не попали; production данные не изменялись.
+- Supabase ACTIVE_HEALTHY, health issues=[]; direct endpoint IPv6-only. Нужен точный Session pooler из Dashboard: инструмент get_project сообщает только direct host. Пользователю запрошен hostname без пароля. Не угадывать endpoint, не отключать TLS и не расширять права.
+- Браузерная проверка live-сайта завершилась сетевым ERR_TIMED_OUT в IAB, HTTP CLI при этом доступен; UI/CSP визуально не подтверждены.
+- TODO-073: процесс опубликован, функциональная приёмка BLOCKED на DB 503; TODO-074/075 BLOCKED тем же соединением. TODO-076 README обновлён фактическими версиями/URL/ограничением, саморевью проведено; чистый production запуск пока не подтверждён. TODO-077 IN_PROGRESS до соответствия окончательному deployment. TODO-078/079: подготовлен docs/SUBMISSION_DRAFT.md без секретов; отправка/публикация не выполнены, получатель Moodle не задан. READY_FOR_REVIEW всему пакету не присвоен из-за невыполненных критериев.
+
+
+## Supabase Session pooler настроен
+
+Пользователь предоставил точный aws-0-eu-central-1.pooler.supabase.com:5432. Все локальные private role URLs обновлены с суффиксом .nonrtvfuyimjieruyazn; пароли сохранены. Первые login отказали SELF_SIGNED_CERT_IN_CHAIN, проверка TLS не отключалась. Публичный CA найден через официальный исходник Supabase Studio custom-content.json и скачан с официального S3 URL (см. server/certs/README.md). С NODE_EXTRA_CA_CERTS и sslmode=verify-full все три роли подключились, current_schema=todoapp, SELECT count(tasks)=0. Это read-only проверка, production тестовые данные не создавались. pg_stat_ssl показывает upstream pooler→Postgres ssl=false; это отдельный участок, не утверждать сквозной TLS. Client→pooler проверяется сертификатом и hostname.
+
+В ONREZA заменён только Secret DATABASE_URL приложения; добавлен plain NODE_EXTRA_CA_CERTS и публичный CA в runtime output_dirs. MIGRATOR/REVIEWER secrets не передавались. Новая сборка запущена, предыдущий LIVE сохраняется до подтверждения следующего deployment.
+
+- Обновление `01a22e3b-76d6-7a18-ab38-41fa31e81f99` LIVE, CLI verify /login/ 200 PASS. Runtime 1989 files, сертификат включён. Последующий GET /login/ 200 и /api/tasks/?runId=manual 200 []: production DB 503 устранён. Часть параллельных запросов получила сетевой TLS timeout, поэтому стабильность/ручная UI-приёмка ещё требуют проверки. Прямое Node socket свидетельство APP/REVIEWER: encrypted=true, authorized=true, CRUD=true, schema CREATE=false, elevated=false. TODO-072 SELF_CHECKED; TODO-073 SELF_CHECKED (процесс/HTTPS/DB GET). TODO-074 IN_PROGRESS, TODO-075 ещё не выполнено. git diff --check PASS.
