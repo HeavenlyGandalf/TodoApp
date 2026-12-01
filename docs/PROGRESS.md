@@ -487,3 +487,7 @@ Baseline HEAD 53add4dc7ec04c7c62bbfd67240050bd0ac20c1a. Обновлены те�
 PASS: npm run lint/typecheck/build; client 56/56, server static/app HTTP 13/13. Первое использование Radio button-style вызвало 2 pointer-events failures: сохранён обычный доступный Radio.Group с собственным визуальным оформлением, полный повтор 56 PASS; тесты не отключались. Browser visual: actual production build через createApp с in-memory fixture (без production DB), desktop1280 и mobile390, scrollWidth=innerWidth390; login/tasks/screens, активный фильтр, edit dialog/cancel, logout проверены. Screenshot визуально подтверждает корректные стили и адаптивность. Production данные не изменялись.
 
 Публикация обновления выполняется в уже разрешённом ONREZA workspace/Service, отдельные API/SQL credentials не меняются. Скрипт submission и прочие неизвестные untracked в эту фиксацию не включаются.
+
+- Дизайн commit 3fff239 отправлен origin/main обычным SSH push. Чистый git archive этого commit опубликован как deployment 01a2309f-ceee-78ce-86de-3ee1b071c767, LIVE; CLI verify /login/200 PASS, runtime1992files. Production browser screenshot подтверждает новый login и корректно применённый Ant Design, console errors=[]; приватные env не передавались в исходниках.
+
+- Финальный production smoke: /200 с новым CSP, /login/200 katyaritm, /api/author/200 с подтверждённым ФИО; tasks GET после единичного сетевого timeout повторно200, personal_task_present=true с ownerLogin katyaritm/runId manual. Новые CRUD-записи в production не создавались. Локальный in-memory preview остановлен.
