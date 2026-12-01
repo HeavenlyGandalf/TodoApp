@@ -9,6 +9,7 @@ export function TaskFilters({
 }) {
   return (
     <Radio.Group
+      className="task-filters"
       aria-label="Фильтр дел"
       value={value}
       onChange={(event) => {

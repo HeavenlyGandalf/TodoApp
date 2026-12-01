@@ -14,7 +14,7 @@ export function TaskItem({
   onDelete,
 }: { task: Task; pending?: boolean } & TaskActions) {
   return (
-    <li className={styles.item} aria-busy={pending}>
+    <li className={`${styles.item} ${task.done ? styles.completed : ''}`} aria-busy={pending}>
       <div className={styles.details}>
         <Checkbox
           checked={task.done}
@@ -36,6 +36,7 @@ export function TaskItem({
       </div>
       <Space wrap>
         <Button
+          type="text"
           disabled={pending}
           aria-label={`Изменить: ${task.title}`}
           onClick={() => onEdit(task)}
@@ -44,6 +45,7 @@ export function TaskItem({
         </Button>
         <Button
           danger
+          type="text"
           disabled={pending}
           aria-label={`Удалить: ${task.title}`}
           onClick={() => onDelete(task)}

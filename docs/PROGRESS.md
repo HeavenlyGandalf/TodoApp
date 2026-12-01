@@ -466,3 +466,24 @@ HEAD неизменен; baseline начала общей работы `/private
 В ONREZA заменён только Secret DATABASE_URL приложения; добавлен plain NODE_EXTRA_CA_CERTS и публичный CA в runtime output_dirs. MIGRATOR/REVIEWER secrets не передавались. Новая сборка запущена, предыдущий LIVE сохраняется до подтверждения следующего deployment.
 
 - Обновление `01a22e3b-76d6-7a18-ab38-41fa31e81f99` LIVE, CLI verify /login/ 200 PASS. Runtime 1989 files, сертификат включён. Последующий GET /login/ 200 и /api/tasks/?runId=manual 200 []: production DB 503 устранён. Часть параллельных запросов получила сетевой TLS timeout, поэтому стабильность/ручная UI-приёмка ещё требуют проверки. Прямое Node socket свидетельство APP/REVIEWER: encrypted=true, authorized=true, CRUD=true, schema CREATE=false, elevated=false. TODO-072 SELF_CHECKED; TODO-073 SELF_CHECKED (процесс/HTTPS/DB GET). TODO-074 IN_PROGRESS, TODO-075 ещё не выполнено. git diff --check PASS.
+
+
+## TODO-075 — SELF_CHECKED
+
+По прямому поручению пользователя через production UI создано дело «Итоговая работа 24.10.2026: katyaritm», группа manual. До действия список пуст, после нажатия Добавить UI показал «Дело создано», счётчик 1 и точное название, автор katyaritm / Парфенова Екатерина Михайловна. Seed/API-скрипт для создания не использовался. Секрет не выведен.
+
+
+## TODO-078 — подготовлена REST-отправка, 2026-12-01
+
+Пользователь назвал преподавателя Государев Илья и явно подтвердил передачу API_TOKEN и todo_reviewer через личное сообщение Moodle. В курсе найден Best Teacher id=1312, email ilia.gos.sou.darev@gmail.com, роль Учитель. Страница managetoken с корректным sesskey открывается, но не содержит токенов/форм. Подготовлен scripts/submission/send-moodle.py: локальный скрытый ввод Moodle-пароля, HTTPS POST token/login, проверка аккаунта1018 и доступности функции, отправка разрешённого сообщения1312, receipt без секретов, запрет повторения при receipt. --check PASS, py_compile PASS; реальная отправка НЕ выполнена, пароль Moodle отсутствует. Пользователю передана команда самостоятельного запуска; не утверждать отправку до msgid.
+
+
+## Визуальное обновление по запросу пользователя, 2026-12-01 — SELF_CHECKED
+
+Baseline HEAD 53add4dc7ec04c7c62bbfd67240050bd0ac20c1a. Обновлены тема Ant Design, композиция login/tasks, собственный wordmark, светлая sage-палитра, типографика, карточки реальной статистики, inline create, фильтры, мобильные строки и reduced-motion. Новых зависимостей/сетевых шрифтов нет; авторизация, DTO, SQL и CRUD-логика сохранены.
+
+На production screenshot исходный Ant Design был без стилей: CSP default-src self блокировал style injection. Добавлена только style-src self unsafe-inline для необходимых CSS; скрипты остаются self, object/frame запрещены. В существующий HTTP static test добавлены проверки CSP этих границ.
+
+PASS: npm run lint/typecheck/build; client 56/56, server static/app HTTP 13/13. Первое использование Radio button-style вызвало 2 pointer-events failures: сохранён обычный доступный Radio.Group с собственным визуальным оформлением, полный повтор 56 PASS; тесты не отключались. Browser visual: actual production build через createApp с in-memory fixture (без production DB), desktop1280 и mobile390, scrollWidth=innerWidth390; login/tasks/screens, активный фильтр, edit dialog/cancel, logout проверены. Screenshot визуально подтверждает корректные стили и адаптивность. Production данные не изменялись.
+
+Публикация обновления выполняется в уже разрешённом ONREZA workspace/Service, отдельные API/SQL credentials не меняются. Скрипт submission и прочие неизвестные untracked в эту фиксацию не включаются.

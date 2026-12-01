@@ -16,6 +16,7 @@ export function TaskCreateForm({
   const id = useId();
   return (
     <form
+      className="create-form"
       onSubmit={async (event) => {
         event.preventDefault();
         if (disabled || lock.current) return;
@@ -41,6 +42,7 @@ export function TaskCreateForm({
         <label htmlFor={id}>Новое дело</label>
         <Input
           id={id}
+          placeholder="Что хочется сделать?"
           value={title}
           disabled={disabled || pending}
           onChange={(event) => setTitle(event.target.value)}
@@ -53,7 +55,7 @@ export function TaskCreateForm({
           loading={pending}
           disabled={disabled || !isValidTitle(title)}
         >
-          Добавить
+          <span aria-hidden="true">＋</span> Добавить
         </Button>
       </Space>
     </form>

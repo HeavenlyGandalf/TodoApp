@@ -47,6 +47,13 @@ it('serves index, deep links and assets; HEAD is supported', async () => {
       .expect(200)
       .expect('Content-Type', /text\/html/);
     expect(response.text).toContain('<title>Todo</title>');
+    const csp = String(response.headers['content-security-policy']);
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp.split(';').find((directive) => directive.trim().startsWith('default-src'))).toBe(
+      "default-src 'self'"
+    );
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
   }
   await request(app())
     .head('/tasks/manual')

@@ -42,7 +42,7 @@ export const securityHeaders: RequestHandler = (_request, response, next): void 
   response.setHeader('Referrer-Policy', 'no-referrer');
   response.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
   );
   response.setHeader('Cache-Control', 'no-store');
   next();

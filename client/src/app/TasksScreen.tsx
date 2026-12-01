@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Space, Typography } from 'antd';
+import { Alert, Button, Card, Typography } from 'antd';
 import { useState } from 'react';
 import type { Author, Task } from '@todo/contracts';
 import { useTasks } from '../features/tasks/model/useTasks';
@@ -21,16 +21,31 @@ interface Props {
 export function TasksScreen({ session, author, onLogout, onUnauthorized }: Props) {
   const [runId, setRunId] = useState('manual');
   return (
-    <Space orientation="vertical" size="large" style={{ width: '100%' }}>
-      <Space wrap>
-        <Typography.Text>
-          {author.login} — {author.fullName}
-        </Typography.Text>
-        <Button onClick={onLogout}>Выйти</Button>
-      </Space>
-      <RunIdInput value={runId} onApply={setRunId} />
+    <div className="task-workspace">
+      <div className="workspace-toolbar">
+        <div className="author-block">
+          <span className="avatar" aria-hidden="true">
+            {author.fullName.trim().charAt(0)}
+          </span>
+          <Typography.Text>
+            {author.login} — {author.fullName}
+          </Typography.Text>
+        </div>
+        <Button className="logout-button" type="text" onClick={onLogout}>
+          Выйти <span aria-hidden="true">↗</span>
+        </Button>
+      </div>
+      <div className="group-panel">
+        <div>
+          <span className="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</span>
+          <h2>
+            Мои дела <span className="group-badge">{runId}</span>
+          </h2>
+        </div>
+        <RunIdInput value={runId} onApply={setRunId} />
+      </div>
       <TaskGroup key={runId} session={session} runId={runId} onUnauthorized={onUnauthorized} />
-    </Space>
+    </div>
   );
 }
 function TaskGroup({
@@ -48,10 +63,18 @@ function TaskGroup({
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   return (
-    <Space orientation="vertical" size="large" style={{ width: '100%' }}>
+    <div className="task-group">
       {model.error && <Alert type="error" role="alert" title={model.error} />}
       {success && <Alert type="success" role="status" title={success} />}
-      <Card title="Создать дело">
+      <TaskStatistics tasks={model.tasks} />
+      <Card
+        className="create-card"
+        title={
+          <span>
+            Создать дело <span className="card-hint">Начните с одного небольшого шага</span>
+          </span>
+        }
+      >
         <TaskCreateForm
           onCreate={async (title) => {
             setSuccess(null);
@@ -61,19 +84,20 @@ function TaskGroup({
           }}
         />
       </Card>
-      <Space wrap>
+      <div className="list-toolbar">
         <TaskFilters value={filter} onChange={setFilter} />
         <Button
+          className="refresh-button"
+          type="text"
           disabled={model.loading || model.pending.length > 0}
           onClick={() => {
             setSuccess(null);
             void model.refresh();
           }}
         >
-          Обновить
+          <span aria-hidden="true">↻</span> Обновить
         </Button>
-      </Space>
-      <TaskStatistics tasks={model.tasks} />
+      </div>
       <TaskList
         tasks={selectTasks(model.tasks, filter)}
         loading={model.loading}
@@ -107,6 +131,6 @@ function TaskGroup({
           return ok;
         }}
       />
-    </Space>
+    </div>
   );
 }
